@@ -1,71 +1,265 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Encrypted FL Dashboard</title>
+<meta name="theme-color" content="#0a0c0b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#14161a;--panel:#1c1f25;--line:#2b2f37;--ink:#f0efec;--ink2:#c3c2b7;--mute:#8a8a82;
---blue:#3987e5;--orange:#d95926;--green:#34b27b;--amber:#e0a030;--red:#e66767;}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:20px;margin:0}h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 10px;font-weight:600}
-.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
-.sub{color:var(--ink2);font-size:13px;margin-top:2px}
-.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-select,input{background:#23272e;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit}
-input[type=number]{width:70px}
-button{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
-.pill{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--ink2)}
-.pill.run{color:var(--amber);border-color:var(--amber)}.pill.ok{color:var(--green);border-color:var(--green)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
-.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-@media(max-width:900px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:repeat(2,1fr)}}
-.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.step{border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--mute)}
-.step b{display:block;color:var(--ink2);font-size:13px}.step small{font-size:12px}
-.step.active{border-color:var(--amber);color:var(--ink);box-shadow:0 0 0 1px var(--amber) inset}
-.step.done{border-color:var(--green)}.step.done b::before{content:"✓ ";color:var(--green)}
-.card{border:1px solid var(--line);border-radius:8px;padding:10px;min-height:128px}
-.card .id{font-weight:600}.card .st{font-size:12px;margin:2px 0 6px;color:var(--mute)}
-.card.training .st{color:var(--amber)}.card.encrypting .st{color:var(--blue)}.card.sent .st{color:var(--green)}
-.kv{font-size:12px;color:var(--ink2)}.kv span{color:var(--mute)}
-code{font:12px ui-monospace,Consolas,monospace;word-break:break-all}
-.cipher{color:var(--blue)}.plain{color:var(--green)}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}
-th{color:var(--mute);font-weight:600;font-size:12px}th:first-child,td:first-child{text-align:left}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-.kpi .v{font-size:22px;font-weight:700}.kpi .l{font-size:12px;color:var(--mute)}
-@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.bar{height:8px;background:#2a2e36;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
-.note{color:var(--mute);font-size:12px;margin-top:8px}
-svg text{fill:var(--ink2);font-size:11px}
-</style></head><body><div class="wrap">
-<div class="top"><div><h1>Privacy-Preserving Federated Learning — Live Dashboard</h1>
-<div class="sub">Paillier homomorphic encryption · everything below is streamed from the running code</div></div>
-<div class="ctl"><label class="sub">Key <select id="kb"><option>1024</option><option>2048</option></select></label>
-<label class="sub">Rounds <input id="rd" type="number" min="1" max="30" value="10"></label>
-<label class="sub">DP hook <select id="dp"><option value="0">off</option><option value="0.01">placeholder noise</option></select></label>
-<button id="go">Start training</button><span id="status" class="pill">idle</span></div></div>
+:root{
+  --bg:#0a0c0b;--panel:rgba(10,13,12,.58);--cell:rgba(10,13,12,.82);
+  --ink:#ebe6da;--ink2:#a8a69b;--mute:#6e706a;
+  --line:rgba(235,230,218,.11);--line2:rgba(235,230,218,.24);
+  --cipher:#8fd6b5;--plain:#e0825f;--amber:#e3b25a;--red:#d9605a;
+  --serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#flow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.vig{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(130% 100% at 50% 35%,transparent 50%,rgba(4,5,5,.6))}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:54px 28px 64px}
+.in{animation:in .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:var(--d,0s)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
 
-<div class="kpis">
-<div class="kpi"><div class="v" id="k-acc">–</div><div class="l">Global accuracy (encrypted FedAvg)</div></div>
-<div class="kpi"><div class="v" id="k-err">–</div><div class="l">Max difference vs plain FedAvg</div></div>
-<div class="kpi"><div class="v" id="k-time">–</div><div class="l">Encrypt / aggregate / decrypt (s)</div></div>
-<div class="kpi"><div class="v" id="k-bw">–</div><div class="l">Upload per client (encrypted vs plain)</div></div></div>
+/* ---------- header ---------- */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;margin-bottom:46px}
+.eyebrow{display:flex;align-items:center;gap:12px;font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:16px}
+.conn{display:inline-flex;align-items:center;gap:8px;color:var(--cipher)}
+.conn::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:blink 2.4s ease-in-out infinite}
+.conn.off{color:var(--red)}.conn.off::before{animation:none}
+@keyframes blink{50%{opacity:.25}}
+h1{margin:0;font:400 clamp(36px,4.7vw,60px)/1 var(--serif);letter-spacing:-.012em;max-width:11.5em}
+h1 em{font-style:italic;color:var(--cipher)}
+.lede{margin:16px 0 0;color:var(--ink2);font-size:14px;max-width:34em}
 
-<div class="panel"><h2>Round <span id="rn">–</span> pipeline</h2><div class="pipe" id="pipe"></div></div>
-<div class="panel"><h2>Clients (data never leaves them)</h2><div class="grid3" id="clients"></div></div>
+.ctl{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;width:350px;max-width:100%;row-gap:24px}
+.ctl label{display:flex;flex-direction:column;gap:5px;font:10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+select,input{background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line2);border-radius:0;padding:5px 20px 6px 0;font:13px var(--mono);outline:none;transition:border-color .2s}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;
+  background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' fill='none' stroke='%23a8a69b' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 2px center}
+select option{background:#101312;color:var(--ink)}
+input[type=number]{width:54px;padding-right:0}
+select:hover,input:hover{border-color:var(--ink2)}
+select:focus,input:focus{border-color:var(--cipher)}
+button{border:0;border-radius:2px;padding:12px 22px;background:var(--ink);color:#0a0c0b;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .2s}
+button:hover:not(:disabled){background:var(--cipher)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.38;cursor:default}
+.pill{display:inline-flex;align-items:center;gap:9px;padding-bottom:12px;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);min-width:92px}
+.pill::before{content:"";width:7px;height:7px;background:currentColor}
+.pill.run{color:var(--amber)}.pill.run::before{animation:blink 1s steps(2,jump-none) infinite}
+.pill.ok{color:var(--cipher)}
+
+/* ---------- stats strip ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:18px}
+.stat{background:var(--cell);padding:20px 24px 22px}
+.stat .l{font:10px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);min-height:3em}
+.stat .v{margin-top:12px;font:400 clamp(34px,4vw,52px)/1 var(--serif);letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat .v.sm{font-size:clamp(23px,2.4vw,31px);padding:9px 0 8px}
+.stat .v.pop{animation:in .5s cubic-bezier(.2,.7,.2,1)}
+
+/* ---------- sections ---------- */
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:24px 26px 26px;margin-bottom:18px}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+.sh .no{font:11px var(--mono);color:var(--mute)}
+h2{margin:0;font:400 25px/1.1 var(--serif);letter-spacing:.002em}
+h2 em,h2 span{font-style:italic;color:var(--cipher)}
+.sh .aside{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.sh .rule{flex:1;height:1px;background:var(--line);align-self:center;min-width:20px}
+.sh.small{margin:30px 0 14px}.sh.small h2{font-size:21px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font:11px var(--mono);color:var(--ink2);padding:3px 9px;border:1px solid var(--line);border-radius:2px}
+
+/* ---------- pipeline ---------- */
+.prog{position:relative;height:1px;background:var(--line);margin:0 0 26px}
+.prog i{position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--cipher);transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.pipe{display:grid;grid-template-columns:repeat(4,1fr)}
+.step{position:relative;padding:28px 22px 0 0;color:var(--mute)}
+.step::before{content:"";position:absolute;top:6px;left:0;right:0;height:1px;background:var(--line2)}
+.node{position:absolute;top:0;left:0;width:13px;height:13px;border-radius:50%;border:1px solid var(--line2);background:var(--bg);z-index:1;transition:all .4s}
+.sn{display:block;font:11px var(--mono);margin-bottom:6px}
+.step b{display:block;font:500 14px var(--sans);color:var(--ink2)}
+.step small{display:block;font:11.5px var(--mono);margin-top:3px}
+.step.done::before{background:var(--cipher)}
+.step.done .node{background:var(--cipher);border-color:var(--cipher)}
+.step.done .sn{color:var(--cipher)}.step.done b{color:var(--ink)}
+.step.active .node{background:var(--amber);border-color:var(--amber)}
+.step.active .sn{color:var(--amber)}.step.active b{color:var(--ink)}.step.active small{color:var(--ink2)}
+.step.active::after{content:"";position:absolute;top:3px;left:0;width:7px;height:7px;margin-left:3px;border-radius:50%;background:var(--amber);animation:travel 1.7s cubic-bezier(.6,0,.35,1) infinite;z-index:2}
+@keyframes travel{from{left:0;opacity:1}to{left:calc(100% - 22px);opacity:0}}
+
+/* ---------- clients ---------- */
+.grid3{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.card{position:relative;background:var(--cell);padding:18px 18px 16px;min-height:212px;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:transparent;transition:background .4s}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .id{font:500 13px var(--mono)}
+.card .st{font:10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:right}
+.smp{display:flex;align-items:baseline;gap:8px;margin-top:16px}
+.smp b{font:400 30px/1 var(--serif);font-variant-numeric:tabular-nums}
+.smp span{font:10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.share{height:2px;background:var(--line);margin:11px 0 0}
+.share i{display:block;height:100%;width:0;background:var(--ink2);transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.stats2{display:none;margin-top:14px;font:11.5px/1.75 var(--mono);color:var(--mute)}
+.stats2 div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line)}
+.stats2 div:first-child{border-top:0}
+.stats2 b{font-weight:500;color:var(--ink)}
+.card.waiting .id{color:var(--ink2)}
+.card.training::before,.card.encrypting::before{background:linear-gradient(var(--amber),var(--amber)) no-repeat;background-size:34% 100%;animation:slide 1.3s linear infinite}
+.card.encrypting::before{background-image:linear-gradient(var(--cipher),var(--cipher));animation-duration:.8s}
+@keyframes slide{from{background-position:-40% 0}to{background-position:140% 0}}
+.card.training .st{color:var(--amber)}.card.encrypting .st{color:var(--cipher)}
+.card.sent::before{background:var(--cipher)}.card.sent .st{color:var(--cipher)}
+.card.sent .stats2{display:block;animation:in .5s backwards}
+
+/* ---------- chart + server view ---------- */
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.grid2 .sec{margin-bottom:18px}
+.legend{display:flex;gap:18px;font:11px var(--mono);color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid}
+#chart{position:relative}
+#chart svg{display:block;overflow:visible}
+svg text{fill:var(--mute);font:10.5px var(--mono)}
+.gl{stroke:rgba(235,230,218,.08)}
+.xh{stroke:rgba(235,230,218,.3);stroke-dasharray:2 4;transition:opacity .2s}
+.dotnew{transform-box:fill-box;transform-origin:center;animation:dotpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes dotpop{from{transform:scale(0)}}
+.tip{position:absolute;top:4px;left:0;pointer-events:none;opacity:0;transform:translateX(-50%);min-width:150px;padding:10px 13px;border-radius:2px;font:11.5px/1.75 var(--mono);color:var(--ink2);background:#0d100f;border:1px solid var(--line2);transition:opacity .15s}
+.tip b{color:var(--ink);font-weight:500}.tip em{font-style:normal;float:right;margin-left:16px;color:var(--ink)}
+.tip .dt{display:inline-block;width:7px;height:7px;margin-right:8px}
+.note{color:var(--mute);font-size:12.5px;margin-top:14px;max-width:40em}
+code{font:12px/1.6 var(--mono)}
+.blk code{display:block;word-break:break-all}
+#dp-panel code{white-space:nowrap}
+#view,#dp-panel{font-size:13px;color:var(--ink2)}
+.blk{margin-top:18px;padding:1px 0 1px 15px;border-left:2px solid var(--line2)}
+.blk:first-child{margin-top:0}
+.blk .t{font:10.5px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.blk.p{border-color:var(--ink2)}.blk.c,.blk.a{border-color:var(--cipher)}
+.blk.p code{color:var(--ink)}.blk.c code,.blk.a code{color:var(--cipher)}
+.blk.flash code{animation:hl .9s ease-out}
+@keyframes hl{from{background:rgba(143,214,181,.2)}to{background:transparent}}
+.dprow{margin:14px 0}
+.dprow-h{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--ink2);margin-bottom:7px}
+.dprow-h b{color:var(--ink);font-weight:500}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--cipher);transition:width 1s cubic-bezier(.2,.7,.2,1),background .5s}
+.bar i.warm{background:var(--amber)}.bar i.hot{background:var(--red)}
+
+/* ---------- table ---------- */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font:12.5px var(--mono);font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding-top:0}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(235,230,218,.035)}
+td.rn{color:var(--ink2)}td.enc{color:var(--cipher)}td.pl{color:var(--plain)}
+tr.fresh{animation:rowin 1.6s ease-out}
+@keyframes rowin{0%{background:rgba(143,214,181,.16);opacity:0;transform:translateY(-6px)}18%{opacity:1;transform:none}100%{background:transparent}}
+
+footer{margin-top:30px;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center}
+.toast{position:fixed;left:50%;bottom:28px;z-index:10;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:2px;font:12px var(--mono);color:var(--ink);background:#1a0f0e;border:1px solid var(--red);transition:all .35s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:980px){.grid3{grid-template-columns:repeat(3,1fr)}.pipe{grid-template-columns:repeat(2,1fr);row-gap:26px}}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.grid3{grid-template-columns:repeat(2,1fr)}.pipe{grid-template-columns:1fr}.wrap{padding:34px 16px 44px}.sec{padding:20px 16px}.ctl{width:100%}}
+</style></head><body>
+
+<canvas id="flow" aria-hidden="true"></canvas><div class="vig" aria-hidden="true"></div>
+
+<div class="wrap">
+<header class="top in">
+  <div>
+    <div class="eyebrow"><span class="conn" id="conn">live</span><span>Paillier homomorphic encryption</span></div>
+    <h1>Privacy-preserving <em>federated</em> learning</h1>
+    <p class="lede">Everything below is streamed from the running code. Nothing on this page is pre-filled.</p>
+  </div>
+  <div class="ctl">
+    <label>Key <select id="kb"><option>1024</option><option>2048</option></select></label>
+    <label>Rounds <input id="rd" type="number" min="1" max="30" value="10"></label>
+    <label>DP hook <select id="dp"><option value="0">off</option><option value="0.01">placeholder noise</option></select></label>
+    <button id="go">Start training</button><span id="status" class="pill" role="status" aria-live="polite">idle</span>
+  </div>
+</header>
+
+<section class="stats in" style="--d:.08s">
+  <div class="stat"><div class="l">Global accuracy (encrypted FedAvg)</div><div class="v" id="k-acc">–</div></div>
+  <div class="stat"><div class="l">Max difference vs plain FedAvg</div><div class="v" id="k-err">–</div></div>
+  <div class="stat"><div class="l">Encrypt / aggregate / decrypt (s)</div><div class="v sm" id="k-time">–</div></div>
+  <div class="stat"><div class="l">Upload per client (encrypted vs plain)</div><div class="v sm" id="k-bw">–</div></div>
+</section>
+
+<section class="sec in" style="--d:.14s">
+  <div class="sh"><span class="no">01</span><h2>Round <span id="rn">–</span> pipeline</h2><span class="rule"></span><div class="meta" id="meta"></div></div>
+  <div class="prog"><i id="pg"></i></div>
+  <div class="pipe" id="pipe"></div>
+</section>
+
+<section class="sec in" style="--d:.2s">
+  <div class="sh"><span class="no">02</span><h2>Clients</h2><span class="aside">data never leaves them</span><span class="rule"></span></div>
+  <div class="grid3" id="clients"></div>
+</section>
 
 <div class="grid2">
-<div class="panel"><h2>Global accuracy per round</h2><div id="chart"></div>
-<div class="note">Blue = encrypted aggregation, orange = plain FedAvg on the same updates. They should sit on top of each other.</div></div>
-<div class="panel"><h2>What the server actually receives</h2><div id="view" class="kv">Waiting for a client to finish…</div>
-<h2 style="margin-top:16px">Privacy budget (adaptive DP)</h2><div id="dp-panel" class="kv">Waiting for the DP module. Its hook can report per-client ε through <code>budget_report()</code>.</div></div></div>
-
-<div class="panel"><h2>Rounds</h2><table><thead><tr><th>Round</th><th>Acc (encrypted)</th><th>Acc (plain)</th><th>Max |diff|</th><th>Encrypt/client</th><th>Server agg</th><th>Decrypt</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <section class="sec in" style="--d:.26s">
+    <div class="sh"><span class="no">03</span><h2>Global accuracy per round</h2><span class="rule"></span>
+      <div class="legend"><span><i style="border-color:var(--cipher)"></i>encrypted</span><span><i style="border-color:var(--plain)"></i>plain</span></div></div>
+    <div id="chart"></div>
+    <div class="note">Green = encrypted aggregation, orange = plain FedAvg on the same updates. They should sit on top of each other.</div>
+  </section>
+  <section class="sec in" style="--d:.32s">
+    <div class="sh"><span class="no">04</span><h2>What the server actually receives</h2></div>
+    <div id="view" class="kv">Waiting for a client to finish…</div>
+    <div class="sh small"><h2>Privacy budget <span class="aside" style="font-style:normal;color:var(--mute)">adaptive DP</span></h2><span class="rule"></span></div>
+    <div id="dp-panel" class="kv">Waiting for the DP module. Its hook can report per-client ε through <code>budget_report()</code>.</div>
+  </section>
 </div>
+
+<section class="sec in" style="--d:.38s">
+  <div class="sh"><span class="no">05</span><h2>Rounds</h2><span class="rule"></span></div>
+  <div class="tw"><table><thead><tr><th>Round</th><th>Acc (encrypted)</th><th>Acc (plain)</th><th>Max |diff|</th><th>Encrypt/client</th><th>Server agg</th><th>Decrypt</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<footer>Live event stream · refreshed every 0.5 s</footer>
+</div>
+<div class="toast" id="toast" role="alert"></div>
+
 <script>
+/* ================= flow-field background ================= */
+(function(){
+ const cv=document.getElementById("flow"),ctx=cv.getContext("2d");
+ const still=false;
+ const L=48,BL=16,SPEED=1.25;
+ const BONE=[235,230,218],MINT=[143,214,181],ALPHA=[.22,.12,.05];
+ let w=0,h=0,P=[],t=0,raf=0;
+ const seed=p=>{p=p||{px:new Float32Array(L),py:new Float32Array(L)};p.x=Math.random()*w;p.y=Math.random()*h;p.life=140+Math.random()*360;p.m=Math.random()<.2?1:0;p.n=0;p.i=0;return p};
+ const ang=(x,y,t)=>(Math.sin(x*.0018+t*.00009)+Math.cos(y*.0025-t*.00011)+.8*Math.sin((x*.6+y*.8)*.0014+t*.00007))*1.9;
+ function size(){const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
+  P=Array.from({length:Math.round(Math.min(700,w*h/2000))},()=>seed());for(let k=0;k<70;k++)move()}
+ function move(){t+=16;
+  for(const p of P){const a=ang(p.x,p.y,t);p.x+=Math.cos(a)*SPEED;p.y+=Math.sin(a)*SPEED;
+   p.i=(p.i+1)%L;p.px[p.i]=p.x;p.py[p.i]=p.y;if(p.n<L)p.n++;
+   if(--p.life<=0||p.x<-8||p.x>w+8||p.y<-8||p.y>h+8)seed(p)}}
+ function draw(){
+  ctx.clearRect(0,0,w,h);ctx.lineWidth=1;ctx.lineCap="round";
+  for(let m=0;m<2;m++){const c=m?MINT:BONE,k=m?1.5:1;
+   for(let band=0;band<3;band++){ctx.beginPath();
+    for(const p of P){if(p.m!==m)continue;const hi=Math.min(p.n-1,(band+1)*BL);
+     for(let a=band*BL;a<hi;a++){const i1=(p.i-a+L)%L,i2=(p.i-a-1+L)%L;ctx.moveTo(p.px[i1],p.py[i1]);ctx.lineTo(p.px[i2],p.py[i2])}}
+    ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${Math.min(1,ALPHA[band]*k)})`;ctx.stroke()}}}
+ function loop(){move();draw();raf=requestAnimationFrame(loop)}
+ function start(){size();if(still){for(let i=0;i<120;i++)move();draw()}else{cancelAnimationFrame(raf);loop()}}
+ start();addEventListener("resize",start);
+})();
+
+/* ================= dashboard logic ================= */
 const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduceMotion=false;
 let S, cursor=0, total=10;
 function reset(){S={setup:null,clients:{},rounds:[],stage:0,done:false,view:null,dp:null,round:0,running:false}}
 reset();
@@ -87,50 +281,139 @@ function apply(e){
  case "finished": S.done=true; S.fin=e; break;
  }}
 function fmt(x,d=2){return x==null?"–":Number(x).toFixed(d)}
+function setHTML(el,html){if(el._h!==html){el.innerHTML=html;el._h=html}}
+function setKpi(id,text){const el=$(id);if(el.textContent!==text){el.textContent=text;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}}
+
+let accTarget=null,accShown=null,accRaf=0;
+function setAcc(v){const el=$("k-acc");
+ if(v==null){cancelAnimationFrame(accRaf);accTarget=accShown=null;el.textContent="–";return}
+ if(v===accTarget)return;accTarget=v;
+ const from=accShown==null?0:accShown,t0=performance.now(),dur=reduceMotion?1:900;cancelAnimationFrame(accRaf);
+ const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);accShown=from+(v-from)*e;el.textContent=fmt(accShown,1)+"%";if(p<1)accRaf=requestAnimationFrame(step)};
+ accRaf=requestAnimationFrame(step)}
+
+function renderPipe(){
+ setHTML($("pipe"),STEPS.map((s,i)=>{const n=i+1;const cls=S.stage>n||S.stage===5?"done":(S.stage===n?"active":"");
+  return `<div class="step ${cls}"><i class="node"></i><span class="sn">0${n}</span><b>${s[0]}</b><small>${s[1]}</small></div>`}).join(""));
+ const done=S.done?total:S.rounds.length;
+ $("pg").style.width=(total?Math.min(100,100*done/total):0)+"%";
+ const m=S.setup;
+ setHTML($("meta"),m?[m.key_bits!=null?m.key_bits+"-bit key":"",m.n_params!=null?Number(m.n_params).toLocaleString()+" params":"",m.slots!=null?m.slots+" weights / ciphertext":"",m.hook?"hook: "+esc(m.hook):""].filter(Boolean).map(t=>`<span class="chip">${t}</span>`).join(""):"")}
+
+const LBL={waiting:"waiting",training:"training locally…",encrypting:"encrypting…",sent:"encrypted update sent"};
+function renderClients(){
+ const ids=S.setup?S.setup.client_ids:["client_1","client_2","client_3","client_4","client_5"];
+ const host=$("clients"),sig=ids.join("|");
+ if(host._sig!==sig){host._sig=sig;
+  host.innerHTML=ids.map(id=>`<div class="card waiting"><div class="chead"><span class="id">${esc(id)}</span><span class="st"></span></div>
+   <div class="smp"><b class="sm"></b><span>samples</span></div><div class="share"><i></i></div>
+   <div class="stats2"><div><span>train</span><b class="tr"></b></div><div><span>encrypt</span><b class="en"></b></div><div><span>ciphertexts</span><b class="ct"></b></div><div><span>upload</span><b class="mb"></b></div></div></div>`).join("")}
+ const sum=S.setup?S.setup.sizes.reduce((a,b)=>a+b,0):0;
+ ids.forEach((id,i)=>{const el=host.children[i];if(!el)return;const c=S.clients[id]||{state:"waiting"};
+  for(const s of ["waiting","training","encrypting","sent"]) el.classList.toggle(s,s===c.state);
+  const sz=S.setup?S.setup.sizes[i]:"–",smp=c.samples||sz,q=s=>el.querySelector(s);
+  q(".st").textContent=LBL[c.state];q(".sm").textContent=smp;
+  q(".share i").style.width=(sum&&typeof smp==="number"?100*smp/sum:0)+"%";
+  if(c.state==="sent"){q(".tr").textContent=fmt(c.train_s,2)+"s";q(".en").textContent=fmt(c.encrypt_s,2)+"s";q(".ct").textContent=c.n_ciphertexts;q(".mb").textContent=fmt(c.upload_bytes/1e6,3)+" MB"}})}
+
+function renderView(){
+ const el=$("view");
+ if(!S.view){if(el._built)el._built=false;setHTML(el,"Waiting for a client to finish…");return}
+ if(!el._built){el._built=true;el._h=null;
+  el.innerHTML=`<div class="blk p"><div class="t"></div><code></code></div><div class="blk c"><div class="t">Same update as the server sees it</div><code></code></div><div class="blk a" style="display:none"><div class="t">Server's aggregate (still encrypted)</div><code></code></div>`}
+ const v=S.view,b=el.children,set=(blk,sel,txt)=>{const n=blk.querySelector(sel);if(n.textContent!==txt){n.textContent=txt;blk.classList.remove("flash");void blk.offsetWidth;blk.classList.add("flash")}};
+ set(b[0],".t",v.client+" — its own first 3 weights (stay on the client)");set(b[0],"code",JSON.stringify(v.true_preview));
+ set(b[1],"code",String(v.ct_preview));
+ if(S.agg){b[2].style.display="";set(b[2],"code",String(S.agg.agg_preview))}else b[2].style.display="none"}
+
+function renderKpis(last){
+ if(!last){setAcc(null);for(const k of ["k-err","k-time","k-bw"]){$(k).textContent="–"}return}
+ setAcc(last.acc_he*100);
+ setKpi("k-err",Number(last.max_err).toExponential(1));
+ const m=k=>S.rounds.reduce((a,r)=>a+r[k],0)/S.rounds.length;
+ setKpi("k-time",fmt(m("enc_s_per_client"),2)+" / "+fmt(m("agg_s"),2)+" / "+fmt(m("dec_s"),2));
+ setKpi("k-bw",fmt(last.upload_MB_per_client,3)+" vs "+fmt(S.setup.plain_MB,3)+" MB")}
+
+function renderRows(){
+ const tb=$("rows");
+ if(S.rounds.length<(tb._n||0)||!S.rounds.length){tb.innerHTML="";tb._n=0}
+ for(let i=tb._n||0;i<S.rounds.length;i++){const r=S.rounds[i];const tr=document.createElement("tr");tr.className="fresh";
+  tr.innerHTML=`<td class="rn">${String(r.round).padStart(2,"0")}</td><td class="enc">${fmt(r.acc_he*100,1)}%</td><td class="pl">${fmt(r.acc_plain*100,1)}%</td><td>${Number(r.max_err).toExponential(1)}</td><td>${fmt(r.enc_s_per_client,2)}s</td><td>${fmt(r.agg_s,3)}s</td><td>${fmt(r.dec_s,2)}s</td>`;
+  tb.insertBefore(tr,tb.firstChild)}
+ tb._n=S.rounds.length}
+
+const DPWAIT='Waiting for the DP module. Its hook can report per-client ε through <code>budget_report()</code>.';
+function renderDP(){
+ const el=$("dp-panel");
+ if(!S.dp){if(el._mode!=="wait"){el._mode="wait";el.innerHTML=DPWAIT}return}
+ const rep=S.dp.report,keys=Object.keys(rep),sig=keys.join("|");
+ if(el._mode!==sig){el._mode=sig;el.innerHTML=keys.map(c=>`<div class="dprow"><div class="dprow-h"><span>${esc(c)}</span><span class="dpv"></span></div><div class="bar"><i></i></div></div>`).join("");void el.offsetWidth}
+ keys.forEach((c,i)=>{const r=rep[c],row=el.children[i];if(!row)return;
+  const pct=r.epsilon_total>0?Math.min(100,100*r.epsilon_used/r.epsilon_total):0;
+  row.querySelector(".dpv").innerHTML=`ε used <b>${fmt(r.epsilon_used,2)}</b> / ${fmt(r.epsilon_total,2)}`;
+  const b=row.querySelector(".bar i");b.style.width=pct+"%";b.className=pct>90?"hot":pct>70?"warm":""})}
+
+/* ---------- chart ---------- */
+const CH={W:640,H:280,L:44,R:70,T:18,B:30};
+const cx=(i,n)=>CH.L+(CH.W-CH.L-CH.R)*(i-1)/(n-1), cy=v=>CH.T+(CH.H-CH.T-CH.B)*(1-v/100);
+const line=p=>p.length?"M"+p.map(q=>q[0]+","+q[1]).join(" L"):"";
+function scaffold(){
+ const n=Math.max(total,2),{W,H,L,R,T,B}=CH;let g="";
+ for(const v of [0,25,50,75,100]) g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${cy(v)}" y2="${cy(v)}"/><text x="${L-9}" y="${cy(v)+4}" text-anchor="end">${v}</text>`;
+ const step=n>24?5:n>14?2:1;
+ for(let i=1;i<=n;i++) if(i===1||i===n||i%step===0) g+=`<text x="${cx(i,n)}" y="${H-8}" text-anchor="middle">${i}</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Accuracy per round, encrypted vs plain">${g}<g id="cg"></g><line id="xh" class="xh" x1="0" x2="0" y1="${T}" y2="${H-B}" opacity="0"/></svg><div class="tip" id="tip"></div>`}
+function chartFrame(p){
+ const g=$("cg");if(!g)return;const R=S.rounds,n=Math.max(total,2);
+ if(!R.length){g.innerHTML="";return}
+ const P=k=>R.map(r=>[cx(r.round,n),cy(r[k]*100)]);const pe=P("acc_he"),pp=P("acc_plain");
+ if(p<1&&R.length>1){const e=1-Math.pow(1-p,3);for(const a of [pe,pp]){const u=a[a.length-2],v=a[a.length-1];a[a.length-1]=[u[0]+(v[0]-u[0])*e,u[1]+(v[1]-u[1])*e]}}
+ const le=pe[pe.length-1],lp=pp[pp.length-1],fin=p>=1;
+ g.innerHTML=`<path d="${line(pp)}" fill="none" stroke="#e0825f" stroke-width="1.4"/>`
+  +pp.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="6.5" fill="none" stroke="#e0825f" stroke-width="1.4"/>`).join("")
+  +`<path d="${line(pe)}" fill="none" stroke="#8fd6b5" stroke-width="2" stroke-linejoin="round"/>`
+  +pe.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.2" fill="#8fd6b5"${fin&&i===pe.length-1?' class="dotnew"':''}/>`).join("")
+  +`<text x="${le[0]+13}" y="${le[1]-4}" style="fill:#8fd6b5">encrypted</text><text x="${lp[0]+13}" y="${lp[1]+13}" style="fill:#e0825f">plain</text>`}
+function chart(){
+ const host=$("chart");
+ if(host._total!==total){host._total=total;host.innerHTML=scaffold();host._len=-1}
+ if(!host._bound){host._bound=true;
+  host.addEventListener("pointermove",e=>{const svg=host.querySelector("svg"),tip=$("tip"),xh=$("xh");if(!svg||!S.rounds.length)return;
+   const b=svg.getBoundingClientRect(),sx=(e.clientX-b.left)/b.width*CH.W,n=Math.max(total,2);
+   let best=null,bd=1e9;for(const r of S.rounds){const d=Math.abs(cx(r.round,n)-sx);if(d<bd){bd=d;best=r}}
+   if(!best||bd>(CH.W-CH.L-CH.R)/(n-1)/2+6){tip.style.opacity=0;xh.setAttribute("opacity",0);return}
+   const px=cx(best.round,n);xh.setAttribute("x1",px);xh.setAttribute("x2",px);xh.setAttribute("opacity",1);
+   const left=Math.min(Math.max(px/CH.W*b.width,82),b.width-82);
+   tip.innerHTML=`<b>Round ${best.round}</b><br><span class="dt" style="background:#8fd6b5"></span>encrypted<em>${fmt(best.acc_he*100,1)}%</em><br><span class="dt" style="background:#e0825f"></span>plain<em>${fmt(best.acc_plain*100,1)}%</em><br>|diff|<em>${Number(best.max_err).toExponential(1)}</em>`;
+   tip.style.left=left+"px";tip.style.opacity=1});
+  host.addEventListener("pointerleave",()=>{const t=$("tip"),x=$("xh");if(t)t.style.opacity=0;if(x)x.setAttribute("opacity",0)})}
+ const len=S.rounds.length;
+ if(host._len!==len){host._len=len;cancelAnimationFrame(host._raf);
+  if(len>1&&!reduceMotion){const t0=performance.now(),dur=850;const step=t=>{const p=Math.min(1,(t-t0)/dur);chartFrame(p);if(p<1)host._raf=requestAnimationFrame(step)};host._raf=requestAnimationFrame(step)}
+  else chartFrame(1)}}
+
+function renderStatus(){
+ const st=$("status");st.className="pill "+(S.done?"ok":(S.running?"run":""));st.textContent=S.done?"finished":(S.running?"running":"idle");
+ $("go").disabled=S.running&&!S.done}
+
 function render(){
  const last=S.rounds[S.rounds.length-1];
  $("rn").textContent=S.round?S.round+" / "+total:"–";
- $("pipe").innerHTML=STEPS.map((s,i)=>{const n=i+1;const cls=S.stage>n||S.stage===5?"done":(S.stage===n?"active":"");return `<div class="step ${cls}"><b>${s[0]}</b><small>${s[1]}</small></div>`}).join("");
- const ids=S.setup?S.setup.client_ids:["client_1","client_2","client_3","client_4","client_5"];
- $("clients").innerHTML=ids.map(id=>{const c=S.clients[id]||{state:"waiting"};
-  const lbl={waiting:"waiting",training:"training locally…",encrypting:"encrypting…",sent:"encrypted update sent"}[c.state];
-  const sz=S.setup?S.setup.sizes[ids.indexOf(id)]:"–";
-  return `<div class="card ${c.state}"><div class="id">${id}</div><div class="st">${lbl}</div>
-  <div class="kv"><span>samples</span> ${c.samples||sz}</div>
-  ${c.state==="sent"?`<div class="kv"><span>train</span> ${fmt(c.train_s,2)}s · <span>encrypt</span> ${fmt(c.encrypt_s,2)}s</div>
-  <div class="kv"><span>ciphertexts</span> ${c.n_ciphertexts} · ${fmt(c.upload_bytes/1e6,3)} MB</div>`:""}</div>`}).join("");
- if(S.view){const v=S.view;$("view").innerHTML=`<div><span style="color:var(--mute)">${v.client} — its own first 3 weights (stay on the client)</span><br><code class="plain">${JSON.stringify(v.true_preview)}</code></div>
- <div style="margin-top:8px"><span style="color:var(--mute)">Same update as the server sees it</span><br><code class="cipher">${v.ct_preview}</code></div>
- ${S.agg?`<div style="margin-top:8px"><span style="color:var(--mute)">Server's aggregate (still encrypted)</span><br><code class="cipher">${S.agg.agg_preview}</code></div>`:""}`}
- if(!last){for(const k of ["k-acc","k-err","k-time","k-bw"]) $(k).textContent="–";}
- if(last){$("k-acc").textContent=fmt(last.acc_he*100,1)+"%";$("k-err").textContent=Number(last.max_err).toExponential(1);
-  const m=k=>S.rounds.reduce((a,r)=>a+r[k],0)/S.rounds.length;
-  $("k-time").textContent=fmt(m("enc_s_per_client"),2)+" / "+fmt(m("agg_s"),2)+" / "+fmt(m("dec_s"),2);
-  $("k-bw").textContent=fmt(last.upload_MB_per_client,3)+" vs "+fmt(S.setup.plain_MB,3)+" MB";}
- if(!S.dp)$("dp-panel").innerHTML="Waiting for the DP module. Its hook can report per-client ε through <code>budget_report()</code>.";
- $("rows").innerHTML=S.rounds.slice().reverse().map(r=>`<tr><td>${r.round}</td><td>${fmt(r.acc_he*100,1)}%</td><td>${fmt(r.acc_plain*100,1)}%</td><td>${Number(r.max_err).toExponential(1)}</td><td>${fmt(r.enc_s_per_client,2)}s</td><td>${fmt(r.agg_s,3)}s</td><td>${fmt(r.dec_s,2)}s</td></tr>`).join("");
- if(S.dp){const rep=S.dp.report;$("dp-panel").innerHTML=Object.keys(rep).map(c=>{const r=rep[c];const pct=Math.min(100,100*r.epsilon_used/r.epsilon_total);
-  return `<div style="margin:6px 0"><div>${c} · ε used ${fmt(r.epsilon_used,2)} / ${fmt(r.epsilon_total,2)}</div><div class="bar"><i style="width:${pct}%;background:${pct>90?'var(--red)':pct>70?'var(--amber)':'var(--blue)'}"></i></div></div>`}).join("")}
- chart();
- const st=$("status");st.className="pill "+(S.done?"ok":(S.running?"run":""));st.textContent=S.done?"finished":(S.running?"running":"idle");
- $("go").disabled=S.running&&!S.done;}
-function chart(){const W=560,H=250,L=36,B=26,T=10,R=70,n=Math.max(total,2);
- const x=i=>L+(W-L-R)*(i-1)/(n-1),y=v=>T+(H-T-B)*(1-v/100);
- let g="";for(const v of [0,25,50,75,100]) g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2b2f37"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
- for(let i=1;i<=n;i++) g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${i}</text>`;
- const pts=k=>S.rounds.map(r=>`${x(r.round)},${y(r[k]*100)}`).join(" ");
- const lastR=S.rounds[S.rounds.length-1];
- if(S.rounds.length){
-  g+=`<polyline points="${pts('acc_plain')}" fill="none" stroke="#d95926" stroke-width="2"/>`+S.rounds.map(r=>`<circle cx="${x(r.round)}" cy="${y(r.acc_plain*100)}" r="6" fill="#d95926" stroke="#1c1f25" stroke-width="2"/>`).join("");
-  g+=`<polyline points="${pts('acc_he')}" fill="none" stroke="#3987e5" stroke-width="2"/>`+S.rounds.map(r=>`<circle cx="${x(r.round)}" cy="${y(r.acc_he*100)}" r="3.5" fill="#3987e5" stroke="#1c1f25" stroke-width="1.5"/>`).join("");
-  g+=`<text x="${x(lastR.round)+10}" y="${y(lastR.acc_he*100)-4}" style="fill:#3987e5">encrypted</text><text x="${x(lastR.round)+10}" y="${y(lastR.acc_plain*100)+12}" style="fill:#d95926">plain</text>`}
- g+=`<text x="${(L+W-R)/2}" y="${H}" text-anchor="middle" style="font-size:10px"></text>`;
- $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Accuracy per round, encrypted vs plain">${g}</svg>`}
-async function poll(){try{const r=await fetch("/events?since="+cursor);const j=await r.json();
-  if(j.next<cursor){cursor=0;reset()} for(const e of j.events) apply(e); cursor=j.next; if(!j.running&&!S.done&&S.running&&!j.events.length&&cursor>0) S.running=false; render();}catch(e){}
+ renderPipe();renderClients();renderView();renderKpis(last);renderRows();renderDP();chart();renderStatus()}
+
+function setConn(ok){const c=$("conn");if(c._ok===ok)return;c._ok=ok;c.classList.toggle("off",!ok);c.textContent=ok?"live":"offline"}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),4200)}
+
+async function poll(){
+ try{const r=await fetch("/events?since="+cursor);const j=await r.json();setConn(true);
+  if(j.next<cursor){cursor=0;reset()} for(const e of j.events) apply(e); cursor=j.next;
+  if(!j.running&&!S.done&&S.running&&!j.events.length&&cursor>0) S.running=false;
+  try{render()}catch(err){console.error(err)}
+ }catch(e){setConn(false)}
  setTimeout(poll,500)}
 $("go").onclick=async()=>{ $("go").disabled=true; cursor=0; reset(); S.running=true; render();
- const res=await fetch("/run",{method:"POST",body:JSON.stringify({key_bits:+$("kb").value,rounds:+$("rd").value,dp_noise:+$("dp").value})});
- if(!res.ok){S.running=false;alert((await res.json()).error||"could not start");} };
+ try{const res=await fetch("/run",{method:"POST",body:JSON.stringify({key_bits:+$("kb").value,rounds:+$("rd").value,dp_noise:+$("dp").value})});
+  if(!res.ok){S.running=false;let m="could not start";try{m=(await res.json()).error||m}catch(_){}toast(m);render()}}
+ catch(e){S.running=false;toast("could not reach the server");render()} };
 render();poll();
 </script></body></html>
